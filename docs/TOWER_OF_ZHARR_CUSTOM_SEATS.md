@@ -101,6 +101,10 @@ hunks the list does not cover are the tier-number label (`text="5"`, and `SortOr
 GetIfElse(Key == "toz_tier_5", 0, 1)`) and the tower background image's `offset` and `height`
 (`-155,-2057` to `-155,-2763`, and `3778` to `4484`).
 
+CA's own file has not changed since the August base the override was made from, checked again after patch 9.0.6
+(2026-12-08): the only difference from `.bak_lava_20260819` is the header alignment below. The override is not
+stale, so it was not rebuilt.
+
 1. **Header alignment.** `district_list`'s LayoutEngine ships `vertical_alignment="Center"`,
    so districts with different seat counts have their headers at different heights. Setting
    it to `"Top"` (line 2366) lines every district header up. One attribute.

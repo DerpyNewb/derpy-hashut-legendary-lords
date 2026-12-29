@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29
+
+- `check_lua_api.py` flags `string.sub` with a negative start, which crashes the game on a shorter string, and plain
+  finds that hold a bracket.
+- `read_animpack.py` reads a slot list that has tabs after some names. It used to read one as empty. The note in
+  `gen_portrait_settings.py` is corrected.
+- The Tower of Zharr doc records that CA's panel file did not change in 9.0.6, so the override was not rebuilt.
+
 ## 2026-11-23
 
 - New `gen_zhorgrath_model.py`: Zhorgrath's model, traced out of the collaborator's Workshop packs into the asset pack under a `norscanwarlord_` name. `gen_new_house_lords.py` imports it, so it was missing from this repo until now. The Zhorgrath handoff joins `docs/history/`.

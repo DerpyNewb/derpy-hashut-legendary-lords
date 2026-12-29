@@ -24,8 +24,10 @@ Format, after a zstd frame with a u32 uncompressed-size prefix (CA compresses, w
       u32 variant count, then per variant:
         u16+name, u16+png, u16+mask1, u16+mask2, u16+spare   (length 0 when absent)
 
+AssetEditor's DN fork now edits these files in its Portrait Settings Editor (fork master since 2026-12-07).
+
 Two traps. The attachment bone is empty on almost every entry, so its two zero bytes read as
-padding right up until wh2_dlc16_art_set_wef_sisters_of_twilight, entry 264 of 1,402, which names
+padding right up until wh2_dlc16_art_set_wef_sisters_of_twilight, index 258 of 1,402, which names
 "shoulder_pad_left" and desynchronises everything after it. And a variant carries FIVE strings, so
 one with no masks ends in six zero bytes, not four - stop at four and the next entry is rubbish.
 

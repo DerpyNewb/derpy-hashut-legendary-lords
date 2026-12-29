@@ -19,11 +19,13 @@ Slot ids are named by RPFM's own anim_ids_warhammer_3.csv, not by this file - se
     py tools/read_animpack.py --selftest
 """
 import os
+import re
 import struct
 import sys
 
 ANIM_IDS = os.path.expandvars(
     r"%APPDATA%\FrodoWazEre\rpfm\config\schemas\anim_ids_warhammer_3.csv")
+CSV_LINE = re.compile(r'^ *[0-9]+ *\t')
 
 # PIKE_HIGH_READY .. PIKE_FRONT_ATTACK_5. Vanilla fills none of them; see docs/FORMATIONS.md 15.
 PIKE_SLOTS = range(1368, 1434)
@@ -111,16 +113,21 @@ def read_bin(data):
 def parse_slot_table(text):
     """Slot id -> name, from RPFM's anim_ids csv or AssetEditor's AnimationSlots txt.
 
+    It is a csv when EVERY non-empty line starts with an id cell (spaces allowed, 9.0's pads
+    it: "0   ") and then a tab. Anything else is a txt. A tab somewhere in the text is not the
+    test: _dlc24 has three names followed by tabs (ids 365, 916 and 1446) and read as no slots.
+
     The csv is id, tabs, name - and 4.0's has trailing tabs on three rows, so the name is the
     last NON-EMPTY cell, not the last cell. The txt is one name per line, line number = id,
     behind one BOM (two in _dlc24)."""
-    lines = text.replace('﻿', '').splitlines()
-    if '\t' not in text:
+    lines = text.replace('\ufeff', '').splitlines()
+    filled = [line for line in lines if line.strip()]
+    if not filled or not all(CSV_LINE.match(line) for line in filled):
         return {i: n.strip() for i, n in enumerate(lines)}
     out = {}
-    for line in lines:
+    for line in filled:
         cells = [c.strip() for c in line.split('\t')]
-        if cells[0].isdigit() and any(cells[1:]):    # 9.0's csv pads the id: "0   "
+        if any(cells[1:]):
             out[int(cells[0])] = [c for c in cells[1:] if c][-1]
     return out
 
@@ -185,6 +192,16 @@ def _selftest():
     # 4.0's csv has trailing tabs; AssetEditor's txt has a (double) BOM and no ids
     assert parse_slot_table('364 \t\t\tX\n365 \t\t\tRESURRECT\t\t \n') == {364: 'X', 365: 'RESURRECT'}
     assert parse_slot_table('﻿﻿MISSING_ANIM\r\nSTAND\r\n') == {0: 'MISSING_ANIM', 1: 'STAND'}
+    assert parse_slot_table('0   \t\t\tMISSING_ANIM\r\n1   \t\t\tSTAND\r\n') == {0: 'MISSING_ANIM', 1: 'STAND'}
+    assert parse_slot_table('\ufeff\ufeffA\r\nRESURRECT\t\t \r\nB\r\n') == {0: 'A', 1: 'RESURRECT', 2: 'B'}
+    dlc24 = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'external', 'TheAssetEditor', 'Shared',
+                         'EmbeddedResources', 'Resources', 'AnimationSlots', 'Warhammer3AnimationSlots_dlc24.txt')
+    if os.path.exists(dlc24):
+        with open(dlc24, encoding='utf-8') as fh:
+            old = parse_slot_table(fh.read())
+        assert len(old) == 2252 and old[0] == 'MISSING_ANIM' and old[365] == 'RESURRECT', len(old)
+    else:
+        print('  (AssetEditor dlc24 list not found - txt with tabs unchecked)')
 
     n = slot_names()
     if n:
